@@ -41,9 +41,10 @@ API. Those two names stay public and stable; `API.Panel_Restyle` is the supporte
   sprites and colours on their own objects (`AugaPanelRestyler.RestyleInPlace`). A dependent that styles itself
   calls `API.AutoRestyle_Exclude` first in `Awake`. Valheim Admin Tool is excluded by Auga itself, since it styles
   itself by reflection. Players can turn it all off with `[Compatibility] AutoRestyleDependents`.
-- **The named exceptions** in `Auga/Compat/` (Chatter, MultiCraft, SimpleRecycling, Jewelcrafting, Sears Catalog)
-  do not depend on Auga, which depends on them instead. Auga patches their UI by hand, as before. No other mod that
-  does not depend on Auga gets compat code of this kind.
+- **The named exceptions** in `Auga/Compat/` (Chatter, MultiCraft, SimpleRecycling, Jewelcrafting, Sears Catalog,
+  Quick Stack Store) do not depend on Auga. Auga depends on all but Quick Stack Store instead and patches their UI by
+  hand, as before; Quick Stack Store's buttons it only moves into its panels' bars (1.4.3). No other mod that does
+  not depend on Auga gets compat code of this kind.
 - **Every other mod** is left alone, apart from what the rest of this section lists (vanilla names kept, objects
   adopted onto replacements, other mods' objects already inside a vanilla screen when Auga restyles it). To get
   Auga's look, it calls the API.
@@ -59,7 +60,8 @@ API. Those two names stay public and stable; `API.Panel_Restyle` is the supporte
 - Replaced vanilla objects keep vanilla's child names: the status effect template (`Icon`, `Name`, `TimeText`,
   `Cooldown`, `TimeBar`), every compendium `TextsDialog` (`Texts_frame`, `TextArea`, `Closebutton`), the key hint
   entries (vanilla children stay, hidden; a watcher rebuilds the Auga row when another mod writes into them), the
-  inventory panels' `weight_icon`, the crafting progress label `CraftProgress/Text`, the enemy HUD's stars (the lit
+  inventory panels' `weight_icon`, the label `Text` of the container's take-all and place-stacks buttons (Quick Stack
+  Store clones take-all for its own buttons, Jewelcrafting for its seal button), the crafting progress label `CraftProgress/Text`, the enemy HUD's stars (the lit
   star is `star (1)` inside a `star` that carries a disabled `Image`) and the mount HUD's `Stamina/stamina_fast`,
   `Stamina/StaminaText` and `Health/HealthText`.
 - `SetupHelper.ForeignChildren` / `AdoptChildren` move objects other mods hung on a vanilla root (TargetPortal's
@@ -67,6 +69,11 @@ API. Those two names stay public and stable; `API.Panel_Restyle` is the supporte
   vanilla's `UIGamePad` and `ButtonSfx` for mods that clone them.
 - The inventory grid leaves a slot that another mod parented elsewhere (EAQS's `EaqsSlotRoot`) where it is, and
   moves its own slots once rather than every frame.
+- Vanilla's `queued` image covers its slot and Auga's is a mark in the corner, so a copy of it that a mod hangs on it
+  (Quick Stack Store's favourite border), or a child that fills it, is stretched over the slot.
+- The container panel goes below the player panel's resting place, not where the open animation has it that frame:
+  EAQS resizes the player panel on the first frame a chest is open, which used to put the chest over the player's
+  rows. With no room below, the container stays on screen over the panel's last rows.
 - `ComplexTooltip` puts back the parts a mod moved out of the tooltip on hover (EpicLoot's scroll view takes the
   first Topic and Text) and a stat preprocessor that returns `null` hides the line instead of breaking the next
   mod's preprocessor.
@@ -107,24 +114,24 @@ means the compatibility code exists but nobody has run it on 1.x since the port.
 | Mod | GUID | How it meets Auga | 1.x status |
 | --- | --- | --- | --- |
 | EpicLoot | `randyknapp.mods.epicloot` | API mirror, tooltip listener and stat preprocessor, restyles its own panels | tested 2026-11-04; to-do list below |
-| Equipment and Quick Slots | `randyknapp.mods.equipmentandquickslots` | API mirror, `AugaPanel` beside the player panel | tested 2026-10-25; to-do list below |
+| Equipment and Quick Slots | `randyknapp.mods.equipmentandquickslots` | API mirror, `AugaPanel` beside the player panel | tested 2026-12-03 (`AUGA_TEST_CHEST`, 3.2.2): its extra rows grow the player panel, also while the inventory is open, up to the most there can be (nine bought rows and five extra), and a chest opens below the panel; to-do list below |
 | AAA Build Menu | `Azumatt.AAABuildMenu` | patches the build menu Auga restyles in place | tested 2026-10-25 |
 | TargetPortal | `org.bepinex.plugins.targetportal` | favourites list on the map, cloned key hints | tested 2026-10-25 (`Minimap_Setup`) |
 | PlantEasily | `advize.PlantEasily` | HUD text | tested 2026-10-25 |
 | Item Favorite Framework | `MidnightsFX.ItemFavoriteFramework` | an `InventoryGrid.UpdateGui` postfix hangs its frames, trash veil, mark icon and wishlist heart on each `InventoryElement`; postfixes on `ItemData.GetTooltip` add its tooltip lines | tested 2026-10-29 (`AUGA_TEST_FAVORITES`): marks draw on Auga's player and container slots; their tooltip lines needed the two `ComplexTooltip` fixes above; a custom mark's icon covers the hotbar number, as in vanilla |
 | Clans | `MidnightsFX.Clans` | API mirror from before 2.0 (`Compat/AugaAPI.cs`), to be replaced by the 2.0 stub with an opt-out: registers its Clan and activity tracker buttons with `PlayerPanel_AddLink`; leaves Auga's PvP toggle in the PvP tab | tested 2026-10-30 (`AUGA_TEST_LINKS=Clans_Button`): the Clan button sits in the tab row, shows its tooltip and opens the Clans window above Auga's panels; the tracker button stays hidden with no activity under way (its menu was not opened) |
-| Jewelcrafting | `org.bepinex.plugins.jewelcrafting` | `Auga/Compat/Jewelcrafting.cs` transpiles JC's nested patch types; hotkey bar left to JC | untested; a failed lookup sleeps 15 s at startup |
+| Jewelcrafting | `org.bepinex.plugins.jewelcrafting` | `Auga/Compat/Jewelcrafting.cs` transpiles JC's nested patch types (the seal button, a take-all copy, keeps its own `Text` lookup since 1.4.3 and only gets Auga's position); hotkey bar left to JC | untested; a failed lookup sleeps 15 s at startup |
 | Chatter | `redseiko.valheim.chatter` | `Auga/Compat/Chatter.cs` swaps `ToggleCell` for Auga toggles | untested |
 | Sears Catalog | `redseiko.valheim.searscatalog` | `Auga/Compat/SearsCatalog.cs` nudges `m_pieceListRoot` 3 px | probably obsolete since the build menu moved to `BuildUIV2` (`2dade4d`) |
 | MultiCraft | `maximods.valheim.multicraft` | `Auga/Compat/MultiCraft.cs` patches `MultiCraft_UI` and `MultiCraft_Logic` | untested; issues #141, #220 |
 | SimpleRecycling | `com.github.abearcodes.valheim.simplerecycling` | `Auga/Compat/SimpleRecycling.cs`, a vanilla workbench tab | untested; the mod is abandoned, Recycle N Reclaim replaced it |
 | BetterTrader | `Menthus.bepinex.plugins.BetterTrader` | branch in `Store_Setup.cs` | untested |
 | Recycle N Reclaim | `Azumatt.Recycle_N_Reclaim` | old reflection shim (`AugaAPI.dll` merged in): `API.IsLoaded`, vanilla workbench tab, container button; no dependency on Auga, so not restyled | untested; in most play profiles |
-| Quick Stack Store | `goldenrevolver.quick_stack_store` | `PluginInfos`; copes with a missing "take all" button | untested; issue #145 says its buttons vanish |
+| Quick Stack Store | `goldenrevolver.quick_stack_store` | `PluginInfos`; clones the container's take-all button for its buttons (finding the label as `Text`) and each slot's `queued` image for its favourite borders. `Auga/Compat/QuickStackStore.cs` (no dependency) lays its buttons out by name in `LateUpdate`: the container ones in a row after Take All in the container's bottom bar (Simple Recycling's button joins the row), the small ones as squares after the armor value in the player panel's bar; each bar's divider starts after its row | tested 2026-12-03 (`AUGA_TEST_CHEST`, 1.4.16, with and without EAQS 3.2.2): every button appears and sits in its bar, the favoriting button and the borders work, and the rows stay clear of the weight, the armor value and Auga's trash button |
 | AAA Crafting | `Azumatt.AzuAntiArthriticCrafting` | references Auga's GUID; wants the crafting input field | untested; issue #144, Auga 1.3.12 added `GetCraftingControls` for it |
 | Better Archery | `ishid4.mods.betterarchery` | old reflection shim (`API.External.cs` copy) and `PluginInfos` | untested; issue #52 (quiver), EAQS has its own compat |
 | Smoothbrain Backpacks | `org.bepinex.plugins.backpacks` | opens a fake container under the inventory | untested; issue #136 NRE in `OpenFakeItemsContainer` |
-| Adventure Backpacks | `vapok.mods.adventurebackpacks` | 13 `InventoryGui` patches, `KeyHints`, `Hud`, `GuiBar` | untested |
+| Adventure Backpacks | `vapok.mods.adventurebackpacks` | 13 `InventoryGui` patches, `KeyHints`, `Hud`, `GuiBar` | untested; a player saw its backpack open over the inventory next to EAQS, as chests did before 1.4.3 |
 | TradersExtended | `shudnal.TradersExtended` | references Auga's GUID | untested; issue #210 (cursor stuck) |
 | Path of Valheiman | `treextr.pathofvalheiman` | lists Auga as a UI mod and warns; writes `Player.m_inventory.m_height` itself | untested |
 | Valheim Admin Tool | `com.icecub.valheimadmintool` | reflection on `AugaPanelRestyler` and `RestyleOptions`; a dependent that Auga excludes from automatic restyling itself | works while those names stay |
@@ -180,8 +187,9 @@ means the compatibility code exists but nobody has run it on 1.x since the port.
    stat bars move or grow, that number is wrong again. The Auga-side fix is a `MovableHudElement` on the EAQS bar.
 4. **Gamepad.** `GamepadNavigation` walks the Auga diamond; nobody has tried it with a controller.
 5. **Panel height.** `AugaPanel.UpdatePanel` calls `InventoryGui.SetInventorySize` whenever the player panel height
-   differs from what EAQS wants, and Auga's `SetInventorySize` postfix repositions the container each time.
-   Harmless so far; watch for a fight if Auga ever sizes the panel itself.
+   differs from what EAQS wants, and Auga's `SetInventorySize` postfix repositions the container each time. After
+   every spawn that first happens while the open animation plays, which is why the container is placed from the
+   panel's resting position. Watch for a fight if Auga ever sizes the panel itself.
 6. EAQS already refuses to load next to AzuExtendedPlayerInventory, aedenthorn's ExtendedPlayerInventory,
    ExtraSlots and ComfyQuickSlots. Those also fight Auga's inventory layout, but they need no tag here: the first
    three already tag Auga, and the EAQS tag covers the usual pairing.
@@ -246,11 +254,12 @@ On MyLittleUI's side, to propose to shudnal with those results:
   sleep with a log line, check the lookups against the JC version in the EpicHeim profile, and add a JC step to
   the smoke test. Auga also leaves the hotkey bar to JC when it is present (`Hud_Setup.cs`), which means the
   movable hotkey bar is lost under JC.
-- **Run once each:** Chatter, MultiCraft, BetterTrader, Recycle N Reclaim, Quick Stack Store, AAA Crafting,
+- **Run once each:** Chatter, MultiCraft, BetterTrader, Recycle N Reclaim, AAA Crafting,
   Better Archery, Smoothbrain Backpacks, Adventure Backpacks, TradersExtended, VNEI. Record the result in the
   table above and drop the Sears Catalog nudge if the new build menu no longer needs it.
-- **Container panel:** Quick Stack Store and Recycle N Reclaim add buttons next to vanilla's "take all". Keep a
-  stable, vanilla-named button row on the Auga container panel so they have something to attach to.
+- **Container panel:** Recycle N Reclaim adds a button next to vanilla's "take all". Quick Stack Store's buttons
+  now go into a row in the container's bottom bar (`Compat/QuickStackStore.cs`, see its row above); once Recycle N
+  Reclaim is run under Auga, its button may need the same row, which only exists while Quick Stack Store is loaded.
 - **MinimalStatusEffects:** decide whether Auga's `AugaStatusEffects` should honour its layout settings or whether
   the two should simply not load together (it is our own mod, so a tag is the cheap answer).
 - **Valheim Admin Tool:** keep `AugaPanelRestyler` and `RestyleOptions` public; point its author at

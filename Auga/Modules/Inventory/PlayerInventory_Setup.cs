@@ -17,6 +17,9 @@ namespace Auga
 
         /// <summary>Vertical gap between the bottom of the player panel and the top of the container panel, as authored in the prefab.</summary>
         private static float ContainerGap;
+        /// <summary>The player panel's anchored y at rest, where the inventory's open animation ends.</summary>
+        private static float PlayerRestingY;
+        private const float ContainerScreenMargin = 10f;
 
         /// <summary>
         /// Shows the trash button (TrashDivider) or the plain divider in its place, per [Options] UseAugaTrash. Runs
@@ -71,11 +74,19 @@ namespace Auga
 
             gui.m_playerHeight = gui.m_player.sizeDelta.y;
             gui.m_invGridHeight = rowPitch;
+            PlayerRestingY = gui.m_player.anchoredPosition.y;
             ContainerGap = BottomEdge(gui.m_player) - TopEdge(gui.m_container);
             UpdateContainerPosition(gui);
         }
 
-        /// <summary>Keeps the container panel directly below the (possibly resized) player panel.</summary>
+        /// <summary>
+        /// Keeps the container panel directly below the (possibly resized) player panel. The open animation slides
+        /// the player panel down from above the screen, and other mods resize it while that plays (Equipment and
+        /// Quick Slots does on the first frame a chest is open), so the container goes below the panel's resting
+        /// place rather than where the panel is that frame, which put it over the player's rows. With many rows
+        /// there is no room below the panel: the container then stays on the screen over the panel's last rows,
+        /// as Equipment and Quick Slots keeps it in the vanilla layout, instead of taking its buttons off the bottom.
+        /// </summary>
         public static void UpdateContainerPosition(InventoryGui gui)
         {
             var player = gui.m_player;
@@ -85,14 +96,19 @@ namespace Auga
                 return;
             }
 
+            var top = TopEdge(player, PlayerRestingY) - player.sizeDelta.y - ContainerGap;
+            var screenHeight = ((RectTransform)container.parent).rect.height;
+            if (screenHeight > 0f)
+                top = Mathf.Max(top, ContainerScreenMargin + container.sizeDelta.y - screenHeight);
             var position = container.anchoredPosition;
-            position.y += BottomEdge(player) - ContainerGap - TopEdge(container);
+            position.y += top - TopEdge(container);
             container.anchoredPosition = position;
         }
 
         // Both panels are anchored to the same parent edge (top-left) with a fixed height, so their top and bottom
         // edges can be expressed in the parent's anchored space.
-        private static float TopEdge(RectTransform rect) => rect.anchoredPosition.y + (1f - rect.pivot.y) * rect.sizeDelta.y;
+        private static float TopEdge(RectTransform rect) => TopEdge(rect, rect.anchoredPosition.y);
+        private static float TopEdge(RectTransform rect, float anchoredY) => anchoredY + (1f - rect.pivot.y) * rect.sizeDelta.y;
         private static float BottomEdge(RectTransform rect) => TopEdge(rect) - rect.sizeDelta.y;
 
         /// <summary>
@@ -222,6 +238,16 @@ namespace Auga
                 icon.name = "weight_icon";
         }
 
+        // Vanilla names the label of the container's buttons "Text". Quick Stack Store clones the take-all button for
+        // its own buttons and looks the label up by that name; without it its favoriting button threw in
+        // InventoryGui.Show and was left with the take-all label and no click handler.
+        private static void UseVanillaButtonTextName(Transform button)
+        {
+            var label = button != null ? button.Find("Label") : null;
+            if (label != null && button.Find("Text") == null)
+                label.name = "Text";
+        }
+
         // Mods find vanilla's "Crafting..." label at m_craftProgressPanel/Text (MyLittleUI counts queued crafts in it).
         // Auga's is the label of CraftProgressButton, so it moves up beside the button, over the same rect, under that
         // name. The button is the craft cancel button, so the label must let clicks through to it. Its text is set
@@ -331,6 +357,8 @@ namespace Auga
                 __instance.m_takeAllButton.onClick.AddListener(__instance.OnTakeAll);
                 __instance.m_stackAllButton = containerInventory.Find("StackAll").GetComponent<ColorButtonText>();
                 __instance.m_stackAllButton.onClick.AddListener(__instance.OnStackAll);
+                UseVanillaButtonTextName(__instance.m_takeAllButton.transform);
+                UseVanillaButtonTextName(__instance.m_stackAllButton.transform);
                 
                 var oldCraftingPanel = __instance.transform.Find("root/Crafting");
                 var craftingPanelSiblingIndex = oldCraftingPanel.GetSiblingIndex();
@@ -468,6 +496,8 @@ namespace Auga
 
                 foreach (var element in __instance.m_elements)
                 {
+                    CoverSlotWithQueuedChildren(element);
+
                     if (!element.m_used)
                     {
                         var itemTooltip = element.GetComponent<ItemTooltip>();
@@ -488,6 +518,31 @@ namespace Auga
                     }
                 }
             }
+
+            // Vanilla's queued image covers the whole slot, so mods copy it to draw over a slot: Quick Stack Store
+            // hangs its favourite border on it. Auga's is a small mark in the slot's corner, which left those borders
+            // as small as the mark, so copies of it and children that fill it are stretched over the slot. A mod's
+            // own small mark there keeps its size.
+            private static void CoverSlotWithQueuedChildren(InventoryElement element)
+            {
+                var queued = element.m_queued != null ? element.m_queued.rectTransform : null;
+                if (queued == null || queued.childCount == 0)
+                    return;
+
+                var slot = (RectTransform)element.transform;
+                for (var i = 0; i < queued.childCount; i++)
+                {
+                    var child = queued.GetChild(i) as RectTransform;
+                    if (child == null || child.rect.size == slot.rect.size)
+                        continue;
+                    var fillsQueued = child.anchorMin == Vector2.zero && child.anchorMax == Vector2.one;
+                    if (!fillsQueued && child.rect.size != queued.rect.size)
+                        continue;
+                    child.anchorMin = child.anchorMax = child.pivot = new Vector2(0.5f, 0.5f);
+                    child.sizeDelta = slot.rect.size;
+                    child.localPosition = queued.InverseTransformPoint(slot.TransformPoint(slot.rect.center));
+                }
+            }
         }
 
         [HarmonyPatch(typeof(InventoryGui), nameof(InventoryGui.SetInventorySize))]
@@ -504,6 +559,8 @@ namespace Auga
         {
             public static void Postfix(InventoryGui __instance)
             {
+                // the screen may have changed size or GUI scale since the container was last placed
+                UpdateContainerPosition(__instance);
                 var player = Player.m_localPlayer;
                 if (player != null)
                 {

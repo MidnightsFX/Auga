@@ -89,6 +89,7 @@ $env:AUGA_TEST_CROSSPLAY = "1"           # host the test world as a password-pro
 $env:AUGA_TEST_FAVORITES = "1"           # mark test items with Item Favorite Framework and screenshot the inventory and their tooltips
 $env:AUGA_TEST_ENEMIES   = "1"           # spawn creatures of several levels and a boss and screenshot their health bars; "only" runs just that step
 $env:AUGA_TEST_STATBARS  = "1"           # fix the health bar's length, eat and lose food, and check where its ticks sit; "only" runs just that step
+$env:AUGA_TEST_CHEST     = "1"           # open a chest next to Equipment and Quick Slots and Quick Stack Store (when installed) and check the panels; "only" runs just that step
 & "C:\Program Files (x86)\Steam\steamapps\common\Valheim\valheim.exe" --doorstop-enabled true --doorstop-target-assembly "$env:APPDATA\com.kesomannen.gale\valheim\profiles\AugaAuto\BepInEx\core\BepInEx.Preloader.dll"
 ```
 

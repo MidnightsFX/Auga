@@ -1,3 +1,8 @@
+### 1.4.3
+* Opening a chest or other container with Equipment and Quick Slots installed no longer covers your inventory, and the chest stays on screen however many rows you have.
+* Quick Stack Store's buttons all appear and work again, and now sit in a row along the bottom of the inventory and chest panels.
+* Quick Stack Store's favorite slot borders cover the whole slot.
+
 ### 1.4.2
 * Menus built with Jotunn no longer freeze the game as they open on large mod lists.
 * Various compatibility improvements when used with Epicloots custom UIs

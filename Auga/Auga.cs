@@ -32,7 +32,7 @@ namespace Auga
     {
         public const string PluginID = "randyknapp.mods.auga";
         public const string PluginName = "Project Auga";
-        public const string Version = "1.4.2";
+        public const string Version = "1.4.3";
 
         public static readonly AugaAssets Assets = new AugaAssets();
         public static readonly AugaColors Colors = new AugaColors();
@@ -112,6 +112,9 @@ namespace Auga
                 MultiCraft.Apply(_harmony, multiCraftPlugin);
             if (HasSimpleRecycling)
                 SimpleRecycling.Apply(_harmony, recyclingPlugin);
+            // Quick Stack Store is no dependency, so it may load after Auga: whether it is installed is asked when the
+            // inventory is built.
+            QuickStackStore.Apply(_harmony);
 
             // The config watcher, after ValConfig registered the file it watches.
             ConfigFileWatcher.Initialize();

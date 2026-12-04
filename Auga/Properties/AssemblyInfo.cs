@@ -33,5 +33,11 @@ using System.Runtime.InteropServices;
 // [assembly: AssemblyVersion("1.0.*")]
 // Keep the fourth component at 0: a non-zero one marks a PTB build (see Auga.Awake).
 // The API stub has its own version, in AugaAPI\Properties\AssemblyInfo.cs.
-[assembly: AssemblyVersion("1.4.1.0")]
-[assembly: AssemblyFileVersion("1.4.1.0")]
+[assembly: AssemblyVersion("1.4.3.0")]
+[assembly: AssemblyFileVersion("1.4.3.0")]
+
+// Thunderstore asks AI-assisted mods to name the AI in AssemblyMetadata. This project keeps its
+// assembly attributes here rather than generating them from the csproj, so csproj items would not
+// reach the DLL.
+[assembly: AssemblyMetadata("AI_Assisted_Creation", "This assembly was partially or fully created with the assistance of generative AI (Claude Code, using Anthropic's Claude models).")]
+[assembly: AssemblyMetadata("AI_Model_Vendor", "Anthropic")]

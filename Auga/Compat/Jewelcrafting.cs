@@ -157,13 +157,11 @@ public static class Jewelcrafting
         var instrs = instructions.ToList();
         var skipRows = false;
 
+        // The seal button is a copy of the take-all button and its label is found as "Text", the name Auga's label
+        // has too (InventoryPanel_Patches.UseVanillaButtonTextName); only its position is replaced.
         for (var i = 0; i < instrs.Count; ++i)
         {
-            if (i > 0 && instrs[i].opcode == OpCodes.Ldstr && instrs[i].operand.Equals("Text"))
-            {
-                yield return th.LogMessage(new CodeInstruction(OpCodes.Ldstr,"Label"));
-            }
-            else if (instrs[i].opcode == OpCodes.Ldloca_S)
+            if (instrs[i].opcode == OpCodes.Ldloca_S)
             {
                 skipRows = true;
             } else if (i > 5 && skipRows && 
