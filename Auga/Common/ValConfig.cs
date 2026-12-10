@@ -43,6 +43,15 @@ namespace Auga
         public static ConfigEntry<StatBarTextPosition> EitrBarTextPosition;
         public static ConfigEntry<bool> EitrBarShowTicks;
 
+        public static ConfigEntry<float> StatBarScale;
+        public static ConfigEntry<float> StatBarMaxLength;
+
+        public static ConfigEntry<bool> CarryWeightShow;
+        public static ConfigEntry<float> CarryWeightFadeDelay;
+        public static ConfigEntry<float> CarryWeightKeepShownWithin;
+
+        public static ConfigEntry<bool> FoodTimeOnHud;
+
         public static ConfigEntry<bool> AugaChatShow;
 
         public static ConfigEntry<bool> EnemyHudStarsBelowBar;
@@ -154,12 +163,21 @@ namespace Auga
             EitrBarTextPosition = Config.Bind("StatBars", "EitrBarTextPosition", StatBarTextPosition.Center, "Changes where the label of the eitr bar is displayed.");
             // The key has always been "Eitr", not "EitrBarShowTicks"; renaming it would reset players' setting.
             EitrBarShowTicks = Config.Bind("StatBars", "Eitr", true, "Show a faint line on the bar every 25 units");
+
+            StatBarScale = Config.Bind("StatBars", "Scale", 1f, new ConfigDescription("Scales the health, stamina and eitr bars, the food icons, the carry weight and Equipment and Quick Slots' quick slot bar together, along with the space between them. Lower makes them all smaller. Each one's own Scale setting multiplies this.", new AcceptableValueRange<float>(0.25f, 2f)));
+            StatBarMaxLength = Config.Bind("StatBars", "MaxLength", 0.5f, new ConfigDescription("The longest a stat bar may grow, as a share of the screen height. A bar that would grow longer, for a character with a lot of health, stays at this length and its marks move closer together. 0 lets the bars grow without limit.", new AcceptableValueRange<float>(0f, 2f)));
             // the bars take these when the HUD is built and again whenever one changes (a file reload raises it too)
             Config.SettingChanged += (_, e) =>
             {
                 if (e.ChangedSetting.Definition.Section == "StatBars")
                     StatBars.Apply();
             };
+
+            CarryWeightShow = Config.Bind("CarryWeight", "Show", true, "Show your carry weight on the HUD when it changes.");
+            CarryWeightFadeDelay = Config.Bind("CarryWeight", "FadeDelay", 5f, new ConfigDescription("Seconds the carry weight stays on the HUD after it changes, before it fades out. 0 keeps it shown all the time.", new AcceptableValueRange<float>(0f, 120f)));
+            CarryWeightKeepShownWithin = Config.Bind("CarryWeight", "KeepShownWithin", 10f, new ConfigDescription("Keeps the carry weight shown while you carry this close to your limit, in percent of it, or more. 0 keeps it shown only while you are over the limit.", new AcceptableValueRange<float>(0f, 100f)));
+
+            FoodTimeOnHud = Config.Bind("Food", "ShowTimeOnHud", false, "Show the time each food has left under its icon on the HUD.");
 
             AugaChatShow = Config.Bind("AugaChat", "Show Auga Chat. Disable to use other mods. (Requires Restart)", true, "If false, disables the Auga Chat window display");
 

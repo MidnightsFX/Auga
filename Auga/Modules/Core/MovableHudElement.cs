@@ -8,6 +8,9 @@ namespace Auga
         public ConfigEntry<TextAnchor> Anchor;
         public ConfigEntry<Vector2> Position;
         public ConfigEntry<float> Scale;
+        // a setting shared by a group of elements, such as the stat bars and food icons: it scales each of them and
+        // its distance from the anchor, so the group keeps its layout
+        public ConfigEntry<float> GroupScale;
 
         public void Init(TextAnchor defaultAnchor, float defaultPositionX, float defaultPositionY)
         {
@@ -59,8 +62,9 @@ namespace Auga
                     break;
             }
 
-            rectTransform.anchoredPosition = Position.Value;
-            rectTransform.localScale = new Vector3(Scale.Value, Scale.Value);
+            var groupScale = GroupScale != null ? GroupScale.Value : 1f;
+            rectTransform.anchoredPosition = Position.Value * groupScale;
+            rectTransform.localScale = new Vector3(Scale.Value * groupScale, Scale.Value * groupScale);
         }
     }
 }

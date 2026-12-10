@@ -1,3 +1,13 @@
+### 1.4.4
+* Food made to last longer by another mod now shows its real full time instead of a shorter one.
+* Equipment and Quick Slots' quick slot bar is no longer hidden behind the health and stamina bars, and it can be moved and resized like the rest of the HUD.
+* Health, stamina and eitr bars no longer stretch across the screen for characters with a lot of health, and a new setting makes the bars and food icons smaller or larger together.
+* Your carry weight now shows on the HUD for a moment when it changes, and stays while you are close to your limit.
+* A new setting shows how long each food has left under its icon on the HUD.
+* The build menu again opens with the piece you picked last selected.
+* The repair button at a crafting station now flashes clearly while something needs repairing.
+* Fixes an error when another mod removes the tooltip from a copy of an inventory slot.
+
 ### 1.4.3
 * Opening a chest or other container with Equipment and Quick Slots installed no longer covers your inventory, and the chest stays on screen however many rows you have.
 * Quick Stack Store's buttons all appear and work again, and now sit in a row along the bottom of the inventory and chest panels.

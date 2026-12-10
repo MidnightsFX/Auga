@@ -114,7 +114,7 @@ means the compatibility code exists but nobody has run it on 1.x since the port.
 | Mod | GUID | How it meets Auga | 1.x status |
 | --- | --- | --- | --- |
 | EpicLoot | `randyknapp.mods.epicloot` | API mirror, tooltip listener and stat preprocessor, restyles its own panels | tested 2026-11-04; to-do list below |
-| Equipment and Quick Slots | `randyknapp.mods.equipmentandquickslots` | API mirror, `AugaPanel` beside the player panel | tested 2026-12-03 (`AUGA_TEST_CHEST`, 3.2.2): its extra rows grow the player panel, also while the inventory is open, up to the most there can be (nine bought rows and five extra), and a chest opens below the panel; to-do list below |
+| Equipment and Quick Slots | `randyknapp.mods.equipmentandquickslots` | API mirror, `AugaPanel` beside the player panel, Auga places its quick slot bar | tested 2026-12-03 (`AUGA_TEST_CHEST`, 3.2.2): its extra rows grow the player panel, also while the inventory is open, up to the most there can be (nine bought rows and five extra), and a chest opens below the panel; tested 2026-12-07 (`AUGA_TEST_REPORTS`, 3.2.2): the quick slot bar shows above the stat bars, also with the eitr bar up; to-do list below |
 | AAA Build Menu | `Azumatt.AAABuildMenu` | patches the build menu Auga restyles in place | tested 2026-10-25 |
 | TargetPortal | `org.bepinex.plugins.targetportal` | favourites list on the map, cloned key hints | tested 2026-10-25 (`Minimap_Setup`) |
 | PlantEasily | `advize.PlantEasily` | HUD text | tested 2026-10-25 |
@@ -183,8 +183,12 @@ means the compatibility code exists but nobody has run it on 1.x since the port.
    (64 px cell, 70 px pitch, 20 px gap to the player panel) written against the Auga player panel. The smoke
    test's inventory step logs where `EAQS`, `EaqsSlotRoot`, `Divider` and `Paperdolls` land; look at that
    screenshot after any change to the player panel prefab or the slot prefab.
-3. **Quick slot hotkey bar.** EAQS pins its bar to y = 74 under Auga to clear the eitr bar (issue #179). If the
-   stat bars move or grow, that number is wrong again. The Auga-side fix is a `MovableHudElement` on the EAQS bar.
+3. **Quick slot hotkey bar.** EAQS pins its bar to y = 74 under Auga to clear the eitr bar (issue #179), and draws
+   it under Auga's stat bars, so a player whose bars sat there lost it. Auga now places it
+   (`Auga/Modules/Hud/QuickSlotsBar_Patch.cs`): it removes EAQS's `ConfigPositionedElement`, makes the bar a
+   `MovableHudElement` (`[QuickSlotsHotkeyBar]`) that starts where EAQS had it and follows `[StatBars] Scale`, and
+   draws it above the stat bars. EAQS's Quick Slots Anchor and Position then only set where it starts, as under
+   BetterUI; EAQS could say so in its log, as it does for BetterUI.
 4. **Gamepad.** `GamepadNavigation` walks the Auga diamond; nobody has tried it with a controller.
 5. **Panel height.** `AugaPanel.UpdatePanel` calls `InventoryGui.SetInventorySize` whenever the player panel height
    differs from what EAQS wants, and Auga's `SetInventorySize` postfix repositions the container each time. After

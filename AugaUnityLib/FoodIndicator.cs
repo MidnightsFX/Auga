@@ -3,7 +3,6 @@ using UnityEngine.UI;
 
 namespace AugaUnity
 {
-    [RequireComponent(typeof(ItemTooltip))]
     public class FoodIndicator : MonoBehaviour
     {
         public Image Image;
@@ -19,18 +18,19 @@ namespace AugaUnity
         public virtual void Update()
         {
             var player = Player.m_localPlayer;
-            if (player == null || _itemTooltip == null)
+            if (player == null)
             {
                 return;
             }
 
-            if (_itemTooltip.Item == null || _itemTooltip.Item.m_shared.m_itemType != ItemDrop.ItemData.ItemType.Consumable)
+            var item = _itemTooltip != null ? _itemTooltip.Item : null;
+            if (item == null || item.m_shared.m_itemType != ItemDrop.ItemData.ItemType.Consumable)
             {
                 Image.enabled = false;
                 return;
             }
 
-            Image.enabled = IsEaten(player, _itemTooltip.Item.m_shared.m_name);
+            Image.enabled = IsEaten(player, item.m_shared.m_name);
         }
 
         // a loop rather than a lambda, which would be allocated anew for every slot every frame

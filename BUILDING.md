@@ -90,6 +90,7 @@ $env:AUGA_TEST_FAVORITES = "1"           # mark test items with Item Favorite Fr
 $env:AUGA_TEST_ENEMIES   = "1"           # spawn creatures of several levels and a boss and screenshot their health bars; "only" runs just that step
 $env:AUGA_TEST_STATBARS  = "1"           # fix the health bar's length, eat and lose food, and check where its ticks sit; "only" runs just that step
 $env:AUGA_TEST_CHEST     = "1"           # open a chest next to Equipment and Quick Slots and Quick Stack Store (when installed) and check the panels; "only" runs just that step
+$env:AUGA_TEST_REPORTS   = "1"           # the checks behind the December 2026 player reports: quick slot bar (needs Equipment and Quick Slots), longer food, build menu reopen, stat bar size, carry weight, a slot losing its ItemTooltip, food timers on the HUD, the repair button at a forge; "only" runs just those
 & "C:\Program Files (x86)\Steam\steamapps\common\Valheim\valheim.exe" --doorstop-enabled true --doorstop-target-assembly "$env:APPDATA\com.kesomannen.gale\valheim\profiles\AugaAuto\BepInEx\core\BepInEx.Preloader.dll"
 ```
 

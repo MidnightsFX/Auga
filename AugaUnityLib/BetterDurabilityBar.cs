@@ -3,7 +3,6 @@ using UnityEngine.UI;
 
 namespace AugaUnity
 {
-    [RequireComponent(typeof(ItemTooltip))]
     public class BetterDurabilityBar : MonoBehaviour
     {
         public Image Bar;

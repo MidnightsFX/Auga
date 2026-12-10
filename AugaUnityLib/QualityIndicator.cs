@@ -4,7 +4,6 @@ using UnityEngine.UI;
 
 namespace AugaUnity
 {
-    [RequireComponent(typeof(ItemTooltip))]
     public class QualityIndicator : MonoBehaviour
     {
         public Color PipOnColor = Color.white;
@@ -24,12 +23,12 @@ namespace AugaUnity
         public virtual void LateUpdate()
         {
             var player = Player.m_localPlayer;
-            if (player == null || _itemTooltip == null)
+            if (player == null)
             {
                 return;
             }
 
-            if (_itemTooltip.Item == null || _itemTooltip.Item.m_shared.m_maxQuality <= 1)
+            if (_itemTooltip == null || _itemTooltip.Item == null || _itemTooltip.Item.m_shared.m_maxQuality <= 1)
             {
                 SetEnabled(false);
                 return;

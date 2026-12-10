@@ -3,7 +3,6 @@ using UnityEngine.UI;
 
 namespace AugaUnity
 {
-    [RequireComponent(typeof(ItemTooltip))]
     public class CooldownController : MonoBehaviour
     {
         public Image CooldownImage;
@@ -18,7 +17,7 @@ namespace AugaUnity
         public void Update()
         {
             var player = Player.m_localPlayer;
-            var item = _itemTooltip.Item;
+            var item = _itemTooltip != null ? _itemTooltip.Item : null;
             if (player != null && item != null
                 && item.m_shared.m_itemType == ItemDrop.ItemData.ItemType.Consumable
                 && item.m_shared.m_consumeStatusEffect != null

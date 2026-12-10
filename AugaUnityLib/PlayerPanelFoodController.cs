@@ -10,6 +10,12 @@ namespace AugaUnity
     {
         public const string TimeFormat = @"m\:ss";
 
+        public static string FormatTime(float seconds)
+        {
+            var time = TimeSpan.FromSeconds(Mathf.CeilToInt(seconds));
+            return time.TotalHours >= 1 ? time.ToString(@"h\:mm\:ss") : time.ToString(TimeFormat);
+        }
+
         public Color HighlightColor = Color.white;
 
         public int Index;
@@ -108,16 +114,16 @@ namespace AugaUnity
         {
             _foodTooltip.Food = food;
             
-            var percent = food.m_time / food.m_item.m_shared.m_foodBurnTime;
-            var secondsRemaining = Mathf.CeilToInt(food.m_time);
+            var duration = FoodDuration.Of(food);
+            var percent = food.m_time / duration;
 
             if (NameText != null)
             {
                 NameText.text = Localization.instance.Localize(food.m_item.m_shared.m_name);
             }
 
-            var timeDisplay = TimeSpan.FromSeconds(secondsRemaining).ToString(TimeFormat);
-            var totalTimeDisplay = TimeSpan.FromSeconds(Mathf.CeilToInt(food.m_item.m_shared.m_foodBurnTime)).ToString(TimeFormat);
+            var timeDisplay = FormatTime(food.m_time);
+            var totalTimeDisplay = FormatTime(duration);
             if (TimeRemainingText != null)
             {
                 TimeRemainingText.text = $"<color={_hightlightColor}>{timeDisplay}</color> / {totalTimeDisplay}";

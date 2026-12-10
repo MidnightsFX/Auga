@@ -112,6 +112,11 @@ namespace Auga
             newHealthPanel.gameObject.AddComponent<MovableHudElement>().Init(TextAnchor.LowerLeft, 208, 123.5f);
             newStaminaPanel.gameObject.AddComponent<MovableHudElement>().Init(TextAnchor.LowerLeft, 208, 99.5f);
             newEitrPanel.gameObject.AddComponent<MovableHudElement>().Init(TextAnchor.LowerLeft, 185, 74.5f);
+            foreach (var panel in new[] { foodPanel0, foodPanel1, foodPanel2, newHealthPanel, newStaminaPanel, newEitrPanel })
+                panel.GetComponent<MovableHudElement>().GroupScale = ValConfig.StatBarScale;
+            foreach (var panel in new[] { foodPanel0, foodPanel1, foodPanel2 })
+                HudFoodTimer.Create(panel, __instance.m_gpCooldown);
+            CarryWeightReadout.Create(hudroot);
 
             __instance.m_healthBarRoot = null;
             __instance.m_healthAnimator = newHealthPanel.GetComponent<Animator>();

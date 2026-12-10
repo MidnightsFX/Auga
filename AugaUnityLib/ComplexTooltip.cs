@@ -11,6 +11,8 @@ using UnityEngine.UI;
 
 namespace AugaUnity
 {
+    // FoodIndicator, QualityIndicator, BetterDurabilityBar and CooldownController read this from their own object but do
+    // not [RequireComponent] it: mods strip it off copies of Auga's slots, and Unity refuses to remove a required component.
     public class ItemTooltip : MonoBehaviour
     {
         [NonSerialized]
@@ -825,11 +827,12 @@ namespace AugaUnity
 
             const string subValueColor = "#706457";
             var healingText = $"+{item.m_shared.m_foodRegen:0.#}<color={subValueColor}> $healing_tick</color>";
-            var durationText = TimeSpan.FromSeconds(Mathf.CeilToInt(item.m_shared.m_foodBurnTime)).ToString(PlayerPanelFoodController.TimeFormat);
+            var durationText = PlayerPanelFoodController.FormatTime(FoodDuration.Of(item));
 
             if (Player.m_localPlayer != null && Player.m_localPlayer.m_foods.Find(x => x.m_item.m_shared.m_name == item.m_shared.m_name) is Player.Food food)
             {
-                var currentTime = TimeSpan.FromSeconds(Mathf.CeilToInt(food.m_time)).ToString(PlayerPanelFoodController.TimeFormat);
+                durationText = PlayerPanelFoodController.FormatTime(FoodDuration.Of(food));
+                var currentTime = PlayerPanelFoodController.FormatTime(food.m_time);
                 var percent = food.m_health / food.m_item.m_shared.m_food;
                 textBox.AddLine("$item_food_health", $"<color=#FF8080>{item.m_shared.m_food:0} ({food.m_health:0})</color>");
                 textBox.AddLine("$item_food_stamina", $"<color=#FFFF80>{item.m_shared.m_foodStamina:0} ({food.m_stamina:0})</color>");

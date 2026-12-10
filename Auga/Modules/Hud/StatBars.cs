@@ -24,6 +24,7 @@ namespace Auga
                     healthBar.TextDisplay = (AugaHealthBar.TextDisplayMode)ValConfig.HealthBarTextDisplay.Value;
                     healthBar.DisplayTextPosition = (AugaHealthBar.TextPosition)ValConfig.HealthBarTextPosition.Value;
                     healthBar.ShowTicks = ValConfig.HealthBarShowTicks.Value;
+                    healthBar.MaxScreenShare = ValConfig.StatBarMaxLength.Value;
                 }
 
                 if (newStaminaPanel != null && newStaminaPanel.GetComponent<AugaHealthBar>() is AugaHealthBar staminaBar)
@@ -33,6 +34,7 @@ namespace Auga
                     staminaBar.TextDisplay = (AugaHealthBar.TextDisplayMode)ValConfig.StaminaBarTextDisplay.Value;
                     staminaBar.DisplayTextPosition = (AugaHealthBar.TextPosition)ValConfig.StaminaBarTextPosition.Value;
                     staminaBar.ShowTicks = ValConfig.StaminaBarShowTicks.Value;
+                    staminaBar.MaxScreenShare = ValConfig.StatBarMaxLength.Value;
                 }
 
                 if (newEitrPanel != null && newEitrPanel.GetComponent<AugaHealthBar>() is AugaHealthBar eitrBar)
@@ -42,6 +44,7 @@ namespace Auga
                     eitrBar.TextDisplay = (AugaHealthBar.TextDisplayMode)ValConfig.EitrBarTextDisplay.Value;
                     eitrBar.DisplayTextPosition = (AugaHealthBar.TextPosition)ValConfig.EitrBarTextPosition.Value;
                     eitrBar.ShowTicks = ValConfig.EitrBarShowTicks.Value;
+                    eitrBar.MaxScreenShare = ValConfig.StatBarMaxLength.Value;
                 }
             }
         }

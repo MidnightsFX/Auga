@@ -29,6 +29,8 @@ namespace AugaUnity
         public float OtherTickAlpha = 0.4f;
         public bool Hide = false;
         public float FixedLength = 0;
+        // the most of the screen's height the bar may take up, 0 for no limit
+        public float MaxScreenShare = 0;
         public TextDisplayMode TextDisplay = TextDisplayMode.JustValue;
         public bool ShowTicks = true;
         [Header("Above, Below, Center, Start, End")]
@@ -42,6 +44,8 @@ namespace AugaUnity
         public float MaxPotentialValue;
 
         private readonly List<RectTransform> _ticks = new List<RectTransform>();
+        private RectTransform _canvas;
+        private float _length;
 
         // the label is built again only when what it shows changes
         private string _valueDisplay;
@@ -91,10 +95,11 @@ namespace AugaUnity
             BackgroundPotential.gameObject.SetActive(barIsVisible);
             TickContainer.gameObject.SetActive(ShowTicks && barIsVisible);
 
+            _length = Application.isEditor ? FixedLength : LimitLength(FixedLength);
             var currentUsablePercentage = MaxValue / MaxPotentialValue;
-            var backgroundWidth = FixedLength > 0 ? (MinBackgroundSize + (FixedLength * currentUsablePercentage)) : (MinBackgroundSize + (MaxValue * PixelsPerUnit));
+            var backgroundWidth = _length > 0 ? (MinBackgroundSize + (_length * currentUsablePercentage)) : (MinBackgroundSize + (MaxValue * PixelsPerUnit));
             Background.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, backgroundWidth);
-            BackgroundPotential.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, FixedLength > 0 ? (MinBackgroundSize + FixedLength) : (MinBackgroundSize + (MaxPotentialValue * PixelsPerUnit)));
+            BackgroundPotential.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, _length > 0 ? (MinBackgroundSize + _length) : (MinBackgroundSize + (MaxPotentialValue * PixelsPerUnit)));
 
             var minPercent = MinBarSize / backgroundWidth;
             var actualPercent = CurrentValue / MaxValue;
@@ -134,6 +139,24 @@ namespace AugaUnity
             }
         }
 
+        // a bar that would grow past MaxScreenShare of the screen height is held to that length, as a fixed-length bar
+        private float LimitLength(float length)
+        {
+            if (MaxScreenShare <= 0)
+                return length;
+            if (_canvas == null)
+            {
+                var canvas = GetComponentInParent<Canvas>();
+                if (canvas == null)
+                    return length;
+                _canvas = (RectTransform)canvas.rootCanvas.transform;
+            }
+            var scale = Background.lossyScale.x / _canvas.lossyScale.x;
+            var limit = MaxScreenShare * _canvas.rect.height / Mathf.Max(scale, 0.01f) - MinBackgroundSize;
+            var natural = length > 0 ? length : MaxPotentialValue * PixelsPerUnit;
+            return natural > limit ? Mathf.Max(limit, 1f) : length;
+        }
+
         private string GetValueDisplay(int value, int max, int percent)
         {
             if (_valueDisplay != null && TextDisplay == _shownMode && value == _shownValue && max == _shownMax && percent == _shownPercent)
@@ -169,7 +192,7 @@ namespace AugaUnity
             if (!ShowTicks)
                 return;
 
-            var modifiedPixelsPerUnit = FixedLength > 0 ? ((MinBackgroundSize + FixedLength) / MaxPotentialValue ) : PixelsPerUnit;
+            var modifiedPixelsPerUnit = _length > 0 ? ((MinBackgroundSize + _length) / MaxPotentialValue ) : PixelsPerUnit;
 
             var tickCount = Mathf.CeilToInt(MaxPotentialValue / UnitsPerTick) - 1;
             while (_ticks.Count < tickCount)

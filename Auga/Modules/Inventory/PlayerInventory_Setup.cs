@@ -415,6 +415,8 @@ namespace Auga
                 __instance.m_repairButtonGlow = CraftingPanel.DefaultRepairGlow;
                 __instance.m_repairPanel = CraftingPanel.DefaultRepairButton.transform;
                 __instance.m_repairButton.onClick.AddListener(__instance.OnRepairPressed);
+                RepairButtonGlow.Apply(CraftingPanel.RepairGlow);
+                RepairButtonGlow.Apply(CraftingPanel.DefaultRepairGlow);
 
                 __instance.m_recipeIcon = CraftingPanel.DummyIcon;
                 __instance.m_recipeName = CraftingPanel.DummyName;

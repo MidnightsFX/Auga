@@ -20,10 +20,13 @@ namespace AugaUnity
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Mouse0) || Input.GetKey(KeyCode.Mouse1) ||
-                Input.GetKeyDown(KeyCode.Escape) || ZInput.GetButtonDown("JoyButtonB") ||
+            // Only while the chat is open: the right button that opens the build menu would otherwise take away the
+            // selection the menu gives the piece picked last.
+            if (_chatHandler.m_input.gameObject.activeSelf &&
+                (ZInput.GetKeyDown(KeyCode.Mouse0) || ZInput.GetKey(KeyCode.Mouse1) ||
+                ZInput.GetKeyDown(KeyCode.Escape) || ZInput.GetButtonDown("JoyButtonB") ||
                 ZInput.GetButtonDown("JoyLStickLeft") || ZInput.GetButtonDown("JoyLStickRight") ||
-                ZInput.GetButtonDown("JoyLStickUp") || ZInput.GetButtonDown("JoyLStickDown"))
+                ZInput.GetButtonDown("JoyLStickUp") || ZInput.GetButtonDown("JoyLStickDown")))
             {
                 EventSystem.current.SetSelectedGameObject(null);
                 _chatHandler.m_input.gameObject.SetActive(false);

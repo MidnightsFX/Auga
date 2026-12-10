@@ -41,6 +41,7 @@ namespace AugaAutoStart
     //   AUGA_TEST_CHEST      "1": open a chest with Equipment and Quick Slots and Quick Stack Store loaded (pass them with -Plugin), check the container panel opens below the player panel, the panel follows Equipment and Quick Slots' extra rows, and Quick Stack Store's buttons sit in the panels' bottom bars (also without a container and with Auga's trash button) and its favoriting button and borders work (see Plugin.Chest.cs); "only": just that
     //   AUGA_TEST_LINKS      other mods' links in the tab row under the player name, by link ID ("AugaExample_Link,Clans_Button"): screenshot the row, click each link (and again, to close what it opened) and hide the first one for a moment
     //   AUGA_TEST_AUTORESTYLE "1": only the checks of the API stub and of Auga restyling a dependent mod's UI (this helper is one), see Plugin.AutoRestyle.cs; "excluded": the same with this helper opted out, so nothing may be restyled
+    //   AUGA_TEST_REPORTS    "1": the checks behind the December 2026 player reports (see Plugin.Reports.cs) before the enemy step; "only": just those
     // A missing AUGA_TEST_CHARACTER is created as a new local character.
     [BepInPlugin(PluginID, "Auga AutoStart (test)", "0.2.0")]
     [BepInDependency(AutoTest.Guid)]
@@ -635,6 +636,11 @@ namespace AugaAutoStart
                 yield return Chest();
                 yield break;
             }
+            if (Environment.GetEnvironmentVariable("AUGA_TEST_REPORTS") == "only")
+            {
+                yield return Reports();
+                yield break;
+            }
             if (Environment.GetEnvironmentVariable("AUGA_TEST_ENEMIES") == "only" || Environment.GetEnvironmentVariable("AUGA_TEST_STATBARS") == "only")
             {
                 yield return EnemyBars();
@@ -893,6 +899,8 @@ namespace AugaAutoStart
             yield return new WaitForSecondsRealtime(2f);
             Shot("15_damage");
 
+            // before the enemies, which can kill the character
+            yield return Reports();
             yield return EnemyBars();
             yield return StatBarTicks();
             Debug.Log("[AugaAutoStart] exercise done");
