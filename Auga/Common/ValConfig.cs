@@ -52,6 +52,8 @@ namespace Auga
 
         public static ConfigEntry<bool> FoodTimeOnHud;
 
+        public static ConfigEntry<bool> CraftingSearchShow;
+
         public static ConfigEntry<bool> AugaChatShow;
 
         public static ConfigEntry<bool> EnemyHudStarsBelowBar;
@@ -178,6 +180,9 @@ namespace Auga
             CarryWeightKeepShownWithin = Config.Bind("CarryWeight", "KeepShownWithin", 10f, new ConfigDescription("Keeps the carry weight shown while you carry this close to your limit, in percent of it, or more. 0 keeps it shown only while you are over the limit.", new AcceptableValueRange<float>(0f, 100f)));
 
             FoodTimeOnHud = Config.Bind("Food", "ShowTimeOnHud", false, "Show the time each food has left under its icon on the HUD.");
+
+            CraftingSearchShow = Config.Bind("Crafting", "ShowSearch", true, "Show the search field and the filter buttons above the recipe list. Turn this off if another mod adds its own.");
+            CraftingSearchShow.SettingChanged += (_, _) => CraftingFilter.ApplySetting();
 
             AugaChatShow = Config.Bind("AugaChat", "Show Auga Chat. Disable to use other mods. (Requires Restart)", true, "If false, disables the Auga Chat window display");
 

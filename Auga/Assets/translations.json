@@ -105,6 +105,15 @@
   "trash": "Trash",
   "recycle_all": "Recycle All",
   "percent_effective": "Effectiveness:",
+  "crafting_search": "Search",
+  "crafting_search_hint": "Item or material",
+  "crafting_filter": "Filter",
+  "crafting_nomatches": "No matches",
+  "crafting_filter_havematerials": "Have the materials",
+  "crafting_filter_weapons": "Weapons",
+  "crafting_filter_shields": "Shields",
+  "crafting_filter_accessories": "Accessories",
+  "crafting_filter_tools": "Tools",
   "status_desc": "Base <color=$1>$2</color> + Food <color=$3>$4</color>",
   "" : ""
 }

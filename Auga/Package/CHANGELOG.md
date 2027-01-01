@@ -1,3 +1,9 @@
+### 1.5.0
+* The crafting panel can be searched, and filtered by kind of item or by what you have the materials for.
+
+*Mod Compatibility*
+* WorldHalla's New World window is on screen and usable again, and its generator column shows in the world list.
+
 ### 1.4.4
 * Food made to last longer by another mod now shows its real full time instead of a shorter one.
 * Equipment and Quick Slots' quick slot bar is no longer hidden behind the health and stamina bars, and it can be moved and resized like the rest of the HUD.

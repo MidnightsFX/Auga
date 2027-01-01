@@ -29,7 +29,7 @@ namespace AugaAutoStart
     //   AUGA_TEST_EFFECTS    also screenshot the player panel's Active Effects with this many status effects ("11", or "11,24" for several), and check every status effect list showing has one icon per effect
     //   AUGA_TEST_SETTINGS   "1": screenshot every settings tab from the main menu and quit without starting a level
     //   AUGA_TEST_CHARSELECT "1": screenshot the character selection, the new character screen, the manage saves dialog and the remove dialog, then quit
-    //   AUGA_TEST_STARTGAME  "1": screenshot the world list, the new world dialog, the server list and the add server dialog, then quit
+    //   AUGA_TEST_STARTGAME  "1": screenshot the world list, the new world dialog, the server list and the add server dialog, then quit; with WorldHalla loaded, also use its New World window (see Plugin.Worldhalla.cs)
     //   AUGA_TEST_EPICLOOT_HASAUGA "1": force EpicLoot.HasAuga = true as soon as EpicLoot is loaded (its Auga branches are otherwise off)
     //   AUGA_TEST_ENCHANTING "1": spawn an EpicLoot enchanting table, open its UI, check every tab fits the tab bar and screenshot them (part of the AUGA_TEST_MAGIC step, so that has to be set too)
     //   AUGA_TEST_MENUTOUR   "1": also open the changelog, user agreement, credits, settings and cinematics from the main menu (default: only start the game)
@@ -42,6 +42,7 @@ namespace AugaAutoStart
     //   AUGA_TEST_LINKS      other mods' links in the tab row under the player name, by link ID ("AugaExample_Link,Clans_Button"): screenshot the row, click each link (and again, to close what it opened) and hide the first one for a moment
     //   AUGA_TEST_AUTORESTYLE "1": only the checks of the API stub and of Auga restyling a dependent mod's UI (this helper is one), see Plugin.AutoRestyle.cs; "excluded": the same with this helper opted out, so nothing may be restyled
     //   AUGA_TEST_REPORTS    "1": the checks behind the December 2026 player reports (see Plugin.Reports.cs) before the enemy step; "only": just those
+    //   AUGA_TEST_CRAFTING   "1": the search field and filter buttons above the recipe list, at a workbench and a cauldron, with keyboard and gamepad (see Plugin.Crafting.cs); "only": just that
     // A missing AUGA_TEST_CHARACTER is created as a new local character.
     [BepInPlugin(PluginID, "Auga AutoStart (test)", "0.2.0")]
     [BepInDependency(AutoTest.Guid)]
@@ -242,6 +243,7 @@ namespace AugaAutoStart
                 yield return new WaitForSecondsRealtime(1f);
                 Shot("02b_newworld");
                 yield return new WaitForSecondsRealtime(0.5f);
+                yield return WorldhallaWindow(fejd);
                 Try(() => fejd.OnNewWorldBack());
                 yield return new WaitForSecondsRealtime(0.5f);
                 Try(() => fejd.OnServerOptions());
@@ -636,6 +638,11 @@ namespace AugaAutoStart
                 yield return Chest();
                 yield break;
             }
+            if (Environment.GetEnvironmentVariable("AUGA_TEST_CRAFTING") == "only")
+            {
+                yield return Crafting();
+                yield break;
+            }
             if (Environment.GetEnvironmentVariable("AUGA_TEST_REPORTS") == "only")
             {
                 yield return Reports();
@@ -900,6 +907,7 @@ namespace AugaAutoStart
             Shot("15_damage");
 
             // before the enemies, which can kill the character
+            yield return Crafting();
             yield return Reports();
             yield return EnemyBars();
             yield return StatBarTicks();

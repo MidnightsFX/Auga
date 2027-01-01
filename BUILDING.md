@@ -26,7 +26,7 @@ msbuild Auga.sln -restore -p:Configuration=Debug      # or Release
 | Project | Output | Notes |
 | --- | --- | --- |
 | `AugaUnityLib` | `AugaUnityLib\bin\<Configuration>\net48\Auga.dll` | the prefab scripts, for the Unity project only: copied into `AugaUnity\Assets\ExternalLibraries` so the prefabs keep their script references, never shipped |
-| `Auga` | `Auga\bin\<Configuration>\net48\Auga.dll` | the plugin; compiles the `AugaUnityLib` sources in and embeds the `augaassets` bundle and `Auga\Assets\translations.json` |
+| `Auga` | `Auga\bin\<Configuration>\net48\Auga.dll` | the plugin; compiles the `AugaUnityLib` sources in and embeds the `augaassets` bundle, `Auga\Assets\translations.json` and `Auga\Assets\FilterIcons\*.png` |
 | `AugaAPI` | `AugaAPI\bin\<Configuration>\AugaAPI.dll` | the stub other mods reference; compiles `Auga\API\API.cs` and `API.Common.cs` with `API` defined |
 | `AugaApiExample` | `AugaApiExample\bin\<Configuration>\net48\AugaApiExample.dll` | compiles the same API stub source in, as a consuming mod would |
 
@@ -84,12 +84,13 @@ $env:AUGA_TEST_ROWS      = "6"           # also screenshot the inventory with th
 $env:AUGA_TEST_EFFECTS   = "11,24"       # also screenshot the player panel's Active Effects with this many status effects
 $env:AUGA_TEST_SETTINGS  = "1"           # only screenshot every settings tab from the main menu, then quit
 $env:AUGA_TEST_CHARSELECT = "1"          # only screenshot the character selection, new character, manage saves and the remove dialog, then quit
-$env:AUGA_TEST_STARTGAME = "1"           # only screenshot the world list, new world, server list and add server dialogs, then quit
+$env:AUGA_TEST_STARTGAME = "1"           # only screenshot the world list, new world, server list and add server dialogs, then quit (with WorldHalla passed as a -Plugin, also use its New World window)
 $env:AUGA_TEST_CROSSPLAY = "1"           # host the test world as a password-protected crossplay server and log the join code overlay
 $env:AUGA_TEST_FAVORITES = "1"           # mark test items with Item Favorite Framework and screenshot the inventory and their tooltips
 $env:AUGA_TEST_ENEMIES   = "1"           # spawn creatures of several levels and a boss and screenshot their health bars; "only" runs just that step
 $env:AUGA_TEST_STATBARS  = "1"           # fix the health bar's length, eat and lose food, and check where its ticks sit; "only" runs just that step
 $env:AUGA_TEST_CHEST     = "1"           # open a chest next to Equipment and Quick Slots and Quick Stack Store (when installed) and check the panels; "only" runs just that step
+$env:AUGA_TEST_CRAFTING  = "1"           # search and filter the recipe list at a workbench and a cauldron, with keyboard and gamepad; "only" runs just that step
 $env:AUGA_TEST_REPORTS   = "1"           # the checks behind the December 2026 player reports: quick slot bar (needs Equipment and Quick Slots), longer food, build menu reopen, stat bar size, carry weight, a slot losing its ItemTooltip, food timers on the HUD, the repair button at a forge; "only" runs just those
 & "C:\Program Files (x86)\Steam\steamapps\common\Valheim\valheim.exe" --doorstop-enabled true --doorstop-target-assembly "$env:APPDATA\com.kesomannen.gale\valheim\profiles\AugaAuto\BepInEx\core\BepInEx.Preloader.dll"
 ```

@@ -55,12 +55,13 @@
     <Compile Include="..\AugaUnityLib\**\*.cs" Exclude="..\AugaUnityLib\bin\**;..\AugaUnityLib\obj\**;..\AugaUnityLib\Properties\**;..\AugaUnityLib\UIDissolve.cs;..\AugaUnityLib\UIEffect.cs;..\AugaUnityLib\UIFlip.cs;..\AugaUnityLib\UIGradient.cs;..\AugaUnityLib\UIHsvModifier.cs" Link="AugaUnity\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
-  <!-- Resources loaded at runtime from the manifest as "Auga.<file>" (see Auga.LoadAssetBundle and
-       LoadTranslations). A loose file of the same name in BepInEx\plugins\Auga\ or next to Auga.dll wins over the
+  <!-- Resources loaded at runtime from the manifest as "Auga.<file>" (see Auga.LoadAssetBundle,
+       LoadTranslations and LoadSprite). A loose file of the same name in BepInEx\plugins\Auga\ or next to Auga.dll wins over the
        embedded one (Auga.GetAssetPath). -->
   <ItemGroup>
     <EmbeddedResource Include="..\AugaUnity\AssetBundles\augaassets" Link="Assets\augaassets" LogicalName="$(RootNamespace).augaassets" />
     <EmbeddedResource Include="Assets\translations.json" LogicalName="$(RootNamespace).translations.json" />
+    <EmbeddedResource Include="Assets\FilterIcons\*.png" LogicalName="$(RootNamespace).filter_%(Filename).png" />
   </ItemGroup>
 
   <!-- BEGIN mod-tools (managed block; replaced by `mod-tools setup`) -->

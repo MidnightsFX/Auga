@@ -9,7 +9,7 @@ Basically everything:
   * New Player HUD
   * Redesigned Player & Container inventories
   * New Consolidated Player Panels
-  * Improved Crafting Panels
+  * Improved Crafting Panels, with a search field (press F) and filters
   * Expanded Character Select & New Character Screens
   * Overhauled Loading Screens
   * Auga-Style EVERYTHING

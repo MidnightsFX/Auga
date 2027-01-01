@@ -12,7 +12,7 @@ Basically everything:
   * New Player HUD
   * Redesigned Player & Container inventories
   * New Consolidated Player Panels
-  * Improved Crafting Panels
+  * Improved Crafting Panels, with a search field (press F) and filters
     
 
 SEE SCREENSHOTS HERE: https://github.com/MidnightsFX/Auga/tree/main/Docs/Screenshots

@@ -426,8 +426,13 @@ namespace Auga
             else missing.Add("WorldPanel/ScrollRect (ScrollRectEnsureVisible)");
             if (Auga.Assets.WorldListElement != null)
             {
-                EnsureRowTooltip(Auga.Assets.WorldListElement);
-                startup.m_worldListElement = Auga.Assets.WorldListElement;
+                // a copy in the scene, as vanilla's template is: WorldHalla adds a column to it, and a prefab asset
+                // takes no new children
+                var row = Object.Instantiate(Auga.Assets.WorldListElement, world, false);
+                row.name = Auga.Assets.WorldListElement.name;
+                row.SetActive(false);
+                EnsureRowTooltip(row);
+                startup.m_worldListElement = row;
                 startup.m_worldListElementStep = RowHeight;
             }
             else missing.Add("WorldListElement prefab");
@@ -493,7 +498,17 @@ namespace Auga
         private static void SetupDialogs(FejdStartup startup, Transform v, Transform a, Func<string, string, string, Button> wire, List<string> missing)
         {
             var create = a.Find("NewWorldDialog");
-            if (create != null)
+            if (Compat.Worldhalla.BuildsNewWorldDialog)
+            {
+                startup.m_createWorldPanel.transform.SetParent(a, false);
+                if (create != null)
+                {
+                    // the buttons behind it wait for gamepad input while the dialog shows
+                    AugaPanelRestyler.Repoint(a, new Dictionary<Object, Object> { [create.gameObject] = startup.m_createWorldPanel });
+                    Object.DestroyImmediate(create.gameObject);
+                }
+            }
+            else if (create != null)
             {
                 startup.m_createWorldPanel = create.gameObject;
                 var name = create.Find("WorldName")?.GetComponent<GuiInputField>();

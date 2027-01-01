@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Auga
 {
-    // The files Auga carries inside Auga.dll: the asset bundle and the translations. A loose file of the same name in
+    // The files Auga carries inside Auga.dll: the asset bundle, the translations and the filter icons. A loose file of the same name in
     // BepInEx\plugins\Auga\ or next to Auga.dll wins over the embedded one (GetAssetPath), so a newly built bundle or
     // an edited translations.json can be tried without a rebuild. The prefabs' scripts are compiled into Auga.dll
     // itself (see Auga.csproj), so no assembly is carried or loaded here.
@@ -88,6 +88,35 @@ namespace Auga
             }
             using var reader = new StreamReader(stream);
             return reader.ReadToEnd();
+        }
+
+        /// <summary>A PNG as a sprite, with mipmaps because icons are drawn much smaller than their files.</summary>
+        public static Sprite LoadSprite(string filename)
+        {
+            byte[] bytes;
+            var path = GetAssetPath(filename, quiet: true);
+            if (!string.IsNullOrEmpty(path))
+            {
+                bytes = File.ReadAllBytes(path);
+            }
+            else
+            {
+                using var stream = OpenEmbeddedFile(filename);
+                if (stream == null)
+                {
+                    LogError($"Could not find {filename}, neither as a file nor embedded in {typeof(Auga).Assembly.GetName().Name}.");
+                    return null;
+                }
+                using var buffer = new MemoryStream();
+                stream.CopyTo(buffer);
+                bytes = buffer.ToArray();
+            }
+
+            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, true) { name = filename, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear };
+            texture.LoadImage(bytes);
+            var sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f));
+            sprite.name = Path.GetFileNameWithoutExtension(filename);
+            return sprite;
         }
 
         public static string GetAssetPath(string assetName)

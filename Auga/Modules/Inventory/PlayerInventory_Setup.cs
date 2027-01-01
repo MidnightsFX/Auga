@@ -428,6 +428,7 @@ namespace Auga
                 __instance.m_qualityPanel = CraftingPanel.DummyQualityPanel;
                 __instance.m_minStationLevelIcon = CraftingPanel.DummyMinStationLevelIcon;
                 CraftingPanel.Initialize(__instance);
+                CraftingFilter.Setup(__instance, CraftingPanel);
 
                 Object.Destroy(__instance.transform.Find("root/Info").gameObject);
                 /*var info = Object.Instantiate(Auga.Assets.InventoryScreen.transform.Find("root/Info"), containerInventory.parent, false);

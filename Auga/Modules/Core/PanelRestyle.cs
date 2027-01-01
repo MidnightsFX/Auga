@@ -865,6 +865,8 @@ namespace Auga
         // RestyleToggleInPlace's look without resizing the box or moving the mark
         private static void ToggleLookInPlace(Toggle toggle)
         {
+            // a row of a dropdown's list, whose mark can be a bar over the whole row
+            if (toggle.GetComponentInParent<TMP_Dropdown>(true) != null || toggle.GetComponentInParent<Dropdown>(true) != null) return;
             var template = Auga.Assets.LabeledCheckbox != null ? Auga.Assets.LabeledCheckbox.GetComponent<Toggle>() : null;
             if (template == null) return;
             var mark = toggle.graphic as Image;
@@ -876,7 +878,7 @@ namespace Auga
             CopyLook(mark, templateMark);
         }
 
-        private static void FieldLookInPlace(Image background)
+        internal static void FieldLookInPlace(Image background)
         {
             FlatLook(background, new Color(Brown7.r, Brown7.g, Brown7.b, 0.85f));
         }

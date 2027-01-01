@@ -42,9 +42,10 @@ API. Those two names stay public and stable; `API.Panel_Restyle` is the supporte
   calls `API.AutoRestyle_Exclude` first in `Awake`. Valheim Admin Tool is excluded by Auga itself, since it styles
   itself by reflection. Players can turn it all off with `[Compatibility] AutoRestyleDependents`.
 - **The named exceptions** in `Auga/Compat/` (Chatter, MultiCraft, SimpleRecycling, Jewelcrafting, Sears Catalog,
-  Quick Stack Store) do not depend on Auga. Auga depends on all but Quick Stack Store instead and patches their UI by
-  hand, as before; Quick Stack Store's buttons it only moves into its panels' bars (1.4.3). No other mod that does
-  not depend on Auga gets compat code of this kind.
+  Quick Stack Store, WorldHalla) do not depend on Auga. Auga depends on all but the last two instead and patches their
+  UI by hand, as before; Quick Stack Store's buttons it only moves into its panels' bars (1.4.3), and WorldHalla's New
+  World window it only recolours in place (1.4.5). No other mod that does not depend on Auga gets compat code of this
+  kind.
 - **Every other mod** is left alone, apart from what the rest of this section lists (vanilla names kept, objects
   adopted onto replacements, other mods' objects already inside a vanilla screen when Auga restyles it). To get
   Auga's look, it calls the API.
@@ -128,6 +129,7 @@ means the compatibility code exists but nobody has run it on 1.x since the port.
 | BetterTrader | `Menthus.bepinex.plugins.BetterTrader` | branch in `Store_Setup.cs` | untested |
 | Recycle N Reclaim | `Azumatt.Recycle_N_Reclaim` | old reflection shim (`AugaAPI.dll` merged in): `API.IsLoaded`, vanilla workbench tab, container button; no dependency on Auga, so not restyled | untested; in most play profiles |
 | Quick Stack Store | `goldenrevolver.quick_stack_store` | `PluginInfos`; clones the container's take-all button for its buttons (finding the label as `Text`) and each slot's `queued` image for its favourite borders. `Auga/Compat/QuickStackStore.cs` (no dependency) lays its buttons out by name in `LateUpdate`: the container ones in a row after Take All in the container's bottom bar (Simple Recycling's button joins the row), the small ones as squares after the armor value in the player panel's bar; each bar's divider starts after its row | tested 2026-12-03 (`AUGA_TEST_CHEST`, 1.4.16, with and without EAQS 3.2.2): every button appears and sits in its bar, the favoriting button and the borders work, and the rows stay clear of the weight, the armor value and Auga's trash button |
+| WorldHalla | `dev.gurebu.worldhalla` | copies the vanilla New World dialog before Auga runs and builds its window on `m_createWorldPanel`, which has to be vanilla's full-screen root, with no `UIGroupHandler` above the window's (Auga's own dialog has one, which disabled every control); adds a generator column to `m_worldListElement`, which has to be a scene object. With its patches in place Auga leaves the vanilla dialog there and `Auga/Compat/Worldhalla.cs` (no dependency) restyles the finished windows in place | tested 2026-12-30 (`AUGA_TEST_STARTGAME`, 1.0.1 with Riverheim 1.3.1): the window is centred, and every control, the generator settings, the preview, its details and Done and Cancel work by click; the generator shows in the world list; not tried with a gamepad |
 | AAA Crafting | `Azumatt.AzuAntiArthriticCrafting` | references Auga's GUID; wants the crafting input field | untested; issue #144, Auga 1.3.12 added `GetCraftingControls` for it |
 | Better Archery | `ishid4.mods.betterarchery` | old reflection shim (`API.External.cs` copy) and `PluginInfos` | untested; issue #52 (quiver), EAQS has its own compat |
 | Smoothbrain Backpacks | `org.bepinex.plugins.backpacks` | opens a fake container under the inventory | untested; issue #136 NRE in `OpenFakeItemsContainer` |
@@ -248,8 +250,8 @@ On MyLittleUI's side, to propose to shudnal with those results:
    status effect layout and sailing indicator, tooltip reordering, durability colours and quality symbols.
 6. Under Auga, drive Auga's own +/- buttons and amount through `Auga.API.GetCraftingControls()` (API 1.6.0), as
    Auga's compat for maximods MultiCraft does (`Auga/Compat/MultiCraft.cs`), instead of cloning the craft button.
-7. Under Auga, parent the craft filter and sort panels inside the crafting tab (`m_recipeListRoot.parent` is its left
-   column), anchor the stats tooltips to the player grid, place the forecasts below the minimap and null-check the
+7. Under Auga, leave the craft filter and sort panels off (Auga has its own search and filters since 1.4.5,
+   `CraftingFilter`), anchor the stats tooltips to the player grid, place the forecasts below the minimap and null-check the
    `weight_icon` lookup. Item link tooltips can use `Auga.API.Tooltip_MakeItemTooltip` for Auga's item layout.
 
 ### Other mods
